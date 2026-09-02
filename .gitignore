@@ -7,6 +7,15 @@ node_modules/
 dist/
 dist-ssr/
 build/
+backend/target/
+*.jar
+
+# Java / IDE
+.settings/
+.classpath
+.project
+.factorypath
+.mvn/
 
 # Environment variables
 .env

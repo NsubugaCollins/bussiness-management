@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { ServiceItem, Booking, Appointment, ContactInquiry, ServiceCategory, BookingStatus, AppointmentStatus } from '../types';
 import { INITIAL_SERVICES, INITIAL_BOOKINGS, INITIAL_APPOINTMENTS } from '../data/initialData';
+import { api, authStorage } from '../services/api';
 
 interface AppContextType {
   services: ServiceItem[];
@@ -10,21 +11,22 @@ interface AppContextType {
   activeCategory: ServiceCategory | 'all';
   searchQuery: string;
   isAdmin: boolean;
+  isBackendConnected: boolean;
   
-  // Modals & Active Tab State
-  activeTab: 'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin';
+  // Active Tab & Selection State
+  activeTab: 'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin' | 'service-detail';
   selectedServiceForBooking: ServiceItem | null;
-  isAppointmentModalOpen: boolean;
+  selectedServiceForDetail: ServiceItem | null;
   
   // Handlers
   setActiveCategory: (cat: ServiceCategory | 'all') => void;
   setSearchQuery: (query: string) => void;
-  setActiveTab: (tab: 'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin') => void;
+  setActiveTab: (tab: 'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin' | 'service-detail') => void;
   setIsAdmin: (val: boolean) => void;
   
   openBookingWizardWithService: (service?: ServiceItem) => void;
+  openServiceDetailPage: (service: ServiceItem) => void;
   openAppointmentModal: () => void;
-  closeAppointmentModal: () => void;
   
   addBooking: (bookingData: Omit<Booking, 'id' | 'createdAt' | 'status'>) => Booking;
   updateBookingStatus: (id: string, status: BookingStatus, engineer?: string) => void;
@@ -45,7 +47,8 @@ const LOCAL_APPOINTMENTS_KEY = 'oj_promotions_appointments_v1';
 const LOCAL_INQUIRIES_KEY = 'oj_promotions_inquiries_v1';
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [services] = useState<ServiceItem[]>(INITIAL_SERVICES);
+  const [services, setServices] = useState<ServiceItem[]>(INITIAL_SERVICES);
+  const [isBackendConnected, setIsBackendConnected] = useState(false);
   
   const [bookings, setBookings] = useState<Booking[]>(() => {
     const saved = localStorage.getItem(LOCAL_BOOKINGS_KEY);
@@ -64,13 +67,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const [activeCategory, setActiveCategory] = useState<ServiceCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'services' | 'booking' | 'appointments' | 'tracker' | 'contact' | 'admin' | 'service-detail'>('home');
   const [isAdmin, setIsAdmin] = useState(false);
   
   const [selectedServiceForBooking, setSelectedServiceForBooking] = useState<ServiceItem | null>(null);
-  const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+  const [selectedServiceForDetail, setSelectedServiceForDetail] = useState<ServiceItem | null>(null);
 
-  // Sync to local storage
+  // Fetch initial data from Java backend if logged in as admin or has JWT token
+  useEffect(() => {
+    const initBackendSync = async () => {
+      const token = authStorage.getToken();
+      if (!token && !isAdmin) return;
+
+      const backendBookings = await api.getBookings();
+      if (backendBookings) {
+        setBookings(backendBookings);
+        setIsBackendConnected(true);
+      }
+      const backendAppointments = await api.getAppointments();
+      if (backendAppointments) {
+        setAppointments(backendAppointments);
+      }
+    };
+    initBackendSync();
+  }, [isAdmin]);
+
+  // Sync to local storage as fallback
   useEffect(() => {
     localStorage.setItem(LOCAL_BOOKINGS_KEY, JSON.stringify(bookings));
   }, [bookings]);
@@ -83,6 +105,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem(LOCAL_INQUIRIES_KEY, JSON.stringify(inquiries));
   }, [inquiries]);
 
+  // Ensure view starts from top on tab change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
   const openBookingWizardWithService = (service?: ServiceItem) => {
     if (service) {
       setSelectedServiceForBooking(service);
@@ -93,25 +120,35 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openAppointmentModal = () => {
-    setIsAppointmentModalOpen(true);
+  const openServiceDetailPage = (service: ServiceItem) => {
+    setSelectedServiceForDetail(service);
+    setActiveTab('service-detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const closeAppointmentModal = () => {
-    setIsAppointmentModalOpen(false);
+  const openAppointmentModal = () => {
+    setActiveTab('appointments');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const addBooking = (bookingData: Omit<Booking, 'id' | 'createdAt' | 'status'>): Booking => {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const newBooking: Booking = {
+    const fallbackBooking: Booking = {
       ...bookingData,
       id: `OJ-${randomNum}`,
       status: 'Pending Review',
       createdAt: new Date().toISOString().split('T')[0]
     };
     
-    setBookings(prev => [newBooking, ...prev]);
-    return newBooking;
+    // Async push to Java MySQL Backend
+    api.createBooking(bookingData).then((remoteBooking) => {
+      if (remoteBooking) {
+        setBookings(prev => [remoteBooking, ...prev.filter(b => b.id !== fallbackBooking.id)]);
+      }
+    });
+
+    setBookings(prev => [fallbackBooking, ...prev]);
+    return fallbackBooking;
   };
 
   const updateBookingStatus = (id: string, status: BookingStatus, engineer?: string) => {
@@ -125,19 +162,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       return b;
     }));
+
+    api.updateBookingStatus(id, status, engineer);
   };
 
   const addAppointment = (appointmentData: Omit<Appointment, 'id' | 'createdAt' | 'status'>): Appointment => {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const newAppointment: Appointment = {
+    const fallbackAppointment: Appointment = {
       ...appointmentData,
       id: `APT-${randomNum}`,
       status: 'Scheduled',
       createdAt: new Date().toISOString().split('T')[0]
     };
 
-    setAppointments(prev => [newAppointment, ...prev]);
-    return newAppointment;
+    api.createAppointment(appointmentData).then((remoteApt) => {
+      if (remoteApt) {
+        setAppointments(prev => [remoteApt, ...prev.filter(a => a.id !== fallbackAppointment.id)]);
+      }
+    });
+
+    setAppointments(prev => [fallbackAppointment, ...prev]);
+    return fallbackAppointment;
   };
 
   const updateAppointmentStatus = (id: string, status: AppointmentStatus) => {
@@ -151,6 +196,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       createdAt: new Date().toISOString()
     };
     setInquiries(prev => [newInquiry, ...prev]);
+    api.sendInquiry(inquiryData);
   };
 
   const findBookingById = (id: string): Booking | undefined => {
@@ -168,16 +214,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         activeCategory,
         searchQuery,
         isAdmin,
+        isBackendConnected,
         activeTab,
         selectedServiceForBooking,
-        isAppointmentModalOpen,
+        selectedServiceForDetail,
         setActiveCategory,
         setSearchQuery,
         setActiveTab,
         setIsAdmin,
         openBookingWizardWithService,
+        openServiceDetailPage,
         openAppointmentModal,
-        closeAppointmentModal,
         addBooking,
         updateBookingStatus,
         addAppointment,

@@ -8,10 +8,14 @@ import { BookingWizard } from './components/BookingWizard';
 import { BookingTracker } from './components/BookingTracker';
 import { ContactSection } from './components/ContactSection';
 import { AdminDashboard } from './components/AdminDashboard';
-import { AppointmentModal } from './components/AppointmentModal';
+import { AdminLoginPage } from './components/AdminLoginPage';
+import { AppointmentPage } from './components/AppointmentPage';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
 
 const AppContent: React.FC = () => {
-  const { activeTab } = useApp();
+  const { activeTab, isAdmin } = useApp();
+
+  const isStaffDeskView = activeTab === 'admin' && isAdmin;
 
   const renderMainContent = () => {
     switch (activeTab) {
@@ -27,12 +31,16 @@ const AppContent: React.FC = () => {
         return <ServicesSection />;
       case 'booking':
         return <BookingWizard />;
+      case 'service-detail':
+        return <ServiceDetailPage />;
+      case 'appointments':
+        return <AppointmentPage />;
       case 'tracker':
         return <BookingTracker />;
       case 'contact':
         return <ContactSection />;
       case 'admin':
-        return <AdminDashboard />;
+        return isAdmin ? <AdminDashboard /> : <AdminLoginPage />;
       default:
         return (
           <>
@@ -44,13 +52,12 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#070e17]">
+    <div className="app-container">
       <Header />
-      <main className="flex-1">
+      <main className="main-content">
         {renderMainContent()}
       </main>
-      {activeTab !== 'admin' && <Footer />}
-      <AppointmentModal />
+      {!isStaffDeskView && activeTab !== 'admin' && <Footer />}
     </div>
   );
 };

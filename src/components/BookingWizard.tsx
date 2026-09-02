@@ -11,13 +11,11 @@ import {
   Mail, 
   Phone, 
   Building, 
-  FileText, 
   ArrowRight, 
   ArrowLeft, 
   Copy, 
   Search, 
   Sparkles,
-  DollarSign,
   Clock
 } from 'lucide-react';
 
@@ -26,13 +24,20 @@ export const BookingWizard: React.FC = () => {
 
   const [currentStep, setCurrentStep] = useState(1);
   
+  // Default target date to tomorrow
+  const getTomorrowDate = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  };
+
   // Selected Services
   const [selectedServices, setSelectedServices] = useState<ServiceItem[]>([]);
 
   // Event Specs
   const [eventType, setEventType] = useState('');
   const [venueLocation, setVenueLocation] = useState('');
-  const [eventDate, setEventDate] = useState('');
+  const [eventDate, setEventDate] = useState(getTomorrowDate);
   const [durationDays, setDurationDays] = useState(1);
   const [customRequirements, setCustomRequirements] = useState('');
 
@@ -45,6 +50,11 @@ export const BookingWizard: React.FC = () => {
   // Completed Booking State
   const [completedBooking, setCompletedBooking] = useState<Booking | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+
+  // Reset scroll position to top whenever currentStep or completedBooking changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentStep, completedBooking]);
 
   // Initialize with pre-selected service if user clicked "Book Now" from service card
   useEffect(() => {
@@ -85,10 +95,12 @@ export const BookingWizard: React.FC = () => {
       }
     }
     setCurrentStep(prev => prev + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePrevStep = () => {
     setCurrentStep(prev => Math.max(1, prev - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmitBooking = (e: React.FormEvent) => {
@@ -109,6 +121,7 @@ export const BookingWizard: React.FC = () => {
     });
 
     setCompletedBooking(created);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Trigger confetti celebration!
     try {
@@ -131,17 +144,17 @@ export const BookingWizard: React.FC = () => {
   };
 
   return (
-    <div className="py-12 bg-[#070e17] min-h-screen">
+    <div className="py-12 bg-[#060b14] min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="badge badge-blue mb-3 text-xs uppercase tracking-wider">
             <Zap className="w-4 h-4 fill-current" />
             <span>OJ PROMOTIONS • Service Booking Engine</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-white">
-            Book <span className="gold-gradient-text">Professional Services</span>
+            Book <span className="blue-gradient-text">Professional Services</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-2">
             Configure your technical equipment, event management, electrical or AC servicing package in 4 simple steps.
@@ -149,7 +162,7 @@ export const BookingWizard: React.FC = () => {
         </div>
 
         {/* Wizard Card Container */}
-        <div className="glass-panel-glow rounded-3xl p-6 sm:p-10 border border-amber-500/20 shadow-2xl relative">
+        <div className="glass-panel-glow rounded-3xl p-6 sm:p-10 relative">
           
           {/* Step Progress Tracker */}
           {!completedBooking && (
@@ -157,7 +170,7 @@ export const BookingWizard: React.FC = () => {
               <div className="flex items-center justify-between relative">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-800 -z-10"></div>
                 <div 
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-amber-500 transition-all duration-500 -z-10"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-500 transition-all duration-500 -z-10"
                   style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
                 ></div>
 
@@ -166,24 +179,37 @@ export const BookingWizard: React.FC = () => {
                   { num: 2, label: 'Event Details' },
                   { num: 3, label: 'Your Contacts' },
                   { num: 4, label: 'Review & Submit' }
-                ].map((st) => (
-                  <div key={st.num} className="flex flex-col items-center gap-1.5">
-                    <div className={`w-9 h-9 rounded-full font-black text-xs flex items-center justify-center transition-all ${
-                      currentStep === st.num 
-                        ? 'bg-amber-500 text-slate-950 ring-4 ring-amber-500/20 scale-110' 
-                        : currentStep > st.num 
-                          ? 'bg-amber-400 text-slate-950' 
-                          : 'bg-slate-900 text-slate-400 border border-slate-700'
-                    }`}>
-                      {currentStep > st.num ? <CheckCircle2 className="w-5 h-5" /> : st.num}
+                ].map((st) => {
+                  const isCompleted = st.num < currentStep;
+                  return (
+                    <div 
+                      key={st.num} 
+                      onClick={() => {
+                        if (isCompleted) {
+                          setCurrentStep(st.num);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                      }}
+                      className={`flex flex-col items-center gap-1.5 ${isCompleted ? 'cursor-pointer' : ''}`}
+                      title={isCompleted ? `Go back to Step ${st.num}` : undefined}
+                    >
+                      <div className={`w-9 h-9 rounded-full font-black text-xs flex items-center justify-center transition-all ${
+                        currentStep === st.num 
+                          ? 'bg-blue-600 text-white ring-4 ring-blue-500/20 scale-110' 
+                          : currentStep > st.num 
+                            ? 'bg-blue-500 text-white hover:bg-blue-400' 
+                            : 'bg-slate-900 text-slate-400 border border-blue-900/40'
+                      }`}>
+                        {currentStep > st.num ? <CheckCircle2 className="w-5 h-5" /> : st.num}
+                      </div>
+                      <span className={`text-[11px] font-semibold hidden sm:block ${
+                        currentStep === st.num ? 'text-blue-400' : 'text-slate-400'
+                      }`}>
+                        {st.label}
+                      </span>
                     </div>
-                    <span className={`text-[11px] font-semibold hidden sm:block ${
-                      currentStep === st.num ? 'text-amber-400' : 'text-slate-400'
-                    }`}>
-                      {st.label}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -205,36 +231,33 @@ export const BookingWizard: React.FC = () => {
                       onClick={() => toggleServiceSelection(srv)}
                       className={`p-4 rounded-2xl border cursor-pointer transition-all duration-200 flex items-start gap-3.5 ${
                         isSelected 
-                          ? 'bg-amber-500/10 border-amber-500 shadow-lg shadow-amber-500/10' 
-                          : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                          ? 'bg-blue-500/10 border-blue-500 shadow-lg shadow-blue-500/10' 
+                          : 'bg-slate-900/80 border-blue-900/40 hover:border-blue-500/50'
                       }`}
                     >
                       <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-1 ${
-                        isSelected ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-600 bg-slate-950'
+                        isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-600 bg-slate-950'
                       }`}>
                         {isSelected && <CheckCircle2 className="w-4 h-4" />}
                       </div>
 
                       <div className="flex-1">
-                        <span className="text-[10px] font-extrabold text-amber-400 uppercase tracking-widest">{srv.categoryName}</span>
+                        <span className="text-[10px] font-extrabold text-blue-400 uppercase tracking-widest">{srv.categoryName}</span>
                         <h4 className="text-sm font-bold text-white leading-tight mt-0.5">{srv.name}</h4>
                         <p className="text-xs text-slate-400 mt-1 line-clamp-2">{srv.shortDesc}</p>
-                        <div className="mt-2 text-xs font-black text-amber-400">
-                          Starting ${srv.priceStarting} <span className="text-[10px] text-slate-400 font-normal">/{srv.unit}</span>
-                        </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-4 border-t border-blue-900/30 flex items-center justify-between">
                 <span className="text-xs text-slate-400">
-                  Selected: <strong className="text-amber-400">{selectedServices.length}</strong> service(s)
+                  Selected: <strong className="text-blue-400">{selectedServices.length}</strong> service(s)
                 </span>
                 <button
                   onClick={handleNextStep}
-                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2"
+                  className="btn btn-primary text-xs uppercase tracking-wider"
                 >
                   <span>Continue to Event Specs</span>
                   <ArrowRight className="w-4 h-4" />
@@ -252,9 +275,9 @@ export const BookingWizard: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <Sparkles className="w-3.5 h-3.5 text-blue-400" />
                     <span>Event / Project Title or Type *</span>
                   </label>
                   <input
@@ -263,13 +286,30 @@ export const BookingWizard: React.FC = () => {
                     placeholder="e.g. Corporate AGM, Music Festival, HVAC Overhaul"
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
+                  {/* Quick Select Preset Chips */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {['Concert / Festival', 'Corporate Event', 'Wedding / Gala', 'Church Event', 'HVAC / Electrical'].map(preset => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setEventType(preset)}
+                        className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
+                          eventType === preset 
+                            ? 'bg-blue-500/20 border-blue-500 text-blue-300 font-bold' 
+                            : 'bg-slate-900 border-blue-900/40 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        + {preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <MapPin className="w-3.5 h-3.5 text-blue-400" />
                     <span>Venue Name / Address *</span>
                   </label>
                   <input
@@ -278,13 +318,30 @@ export const BookingWizard: React.FC = () => {
                     placeholder="e.g. KICC Main Auditorium, Nairobi"
                     value={venueLocation}
                     onChange={(e) => setVenueLocation(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
+                  {/* Quick Select Venue Chips */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {['KICC Nairobi', 'Sarit Expo Centre', 'Carnivore Grounds', 'Client Premises (On-Site)'].map(loc => (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => setVenueLocation(loc)}
+                        className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
+                          venueLocation === loc 
+                            ? 'bg-blue-500/20 border-blue-500 text-blue-300 font-bold' 
+                            : 'bg-slate-900 border-blue-900/40 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        + {loc}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <CalendarIcon className="w-3.5 h-3.5 text-blue-400" />
                     <span>Target Date *</span>
                   </label>
                   <input
@@ -292,45 +349,49 @@ export const BookingWizard: React.FC = () => {
                     required
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <Clock className="w-3.5 h-3.5 text-blue-400" />
                     <span>Duration (Days) *</span>
                   </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="30"
-                    value={durationDays}
-                    onChange={(e) => setDurationDays(parseInt(e.target.value) || 1)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-                  />
+                  <div className="flex gap-2 items-center">
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      value={durationDays}
+                      onChange={(e) => setDurationDays(parseInt(e.target.value) || 1)}
+                      className="form-input w-24"
+                    />
+                    <div className="flex flex-wrap gap-1.5 flex-1">
+                      {[1, 2, 3, 5, 7].map(days => (
+                        <button
+                          key={days}
+                          type="button"
+                          onClick={() => setDurationDays(days)}
+                          className={`text-xs px-3 py-2.5 rounded-xl border font-bold transition-all ${
+                            durationDays === days 
+                              ? 'btn-primary' 
+                              : 'bg-slate-900 border-blue-900/40 text-slate-300'
+                          }`}
+                        >
+                          {days} {days === 1 ? 'Day' : 'Days'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Custom Requirements / Technical Notes (Optional)</span>
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Specify power requirements, stage dimensions, LED wall aspect ratio, sound coverage, etc."
-                  value={customRequirements}
-                  onChange={(e) => setCustomRequirements(e.target.value)}
-                  className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-                ></textarea>
-              </div>
-
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-4 border-t border-blue-900/30 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-2 hover:bg-slate-800"
+                  className="btn btn-secondary text-xs"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
@@ -338,7 +399,7 @@ export const BookingWizard: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2"
+                  className="btn btn-primary text-xs uppercase tracking-wider"
                 >
                   <span>Continue to Contacts</span>
                   <ArrowRight className="w-4 h-4" />
@@ -356,71 +417,75 @@ export const BookingWizard: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <User className="w-3.5 h-3.5 text-blue-400" />
                     <span>Full Name *</span>
                   </label>
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="e.g. Collins Mwangi"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <Mail className="w-3.5 h-3.5 text-blue-400" />
                     <span>Email Address *</span>
                   </label>
                   <input
                     type="email"
                     required
+                    autoComplete="email"
                     placeholder="collins@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-amber-400" />
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <Phone className="w-3.5 h-3.5 text-blue-400" />
                     <span>Phone Number *</span>
                   </label>
                   <input
                     type="tel"
                     required
+                    autoComplete="tel"
                     placeholder="+254 700 000 000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Company / Organization Name (Optional)</span>
+                <div className="form-group">
+                  <label className="form-label flex items-center gap-1.5 uppercase">
+                    <Building className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Company / Organization Name <span className="text-[10px] text-slate-400 font-normal lowercase">(optional)</span></span>
                   </label>
                   <input
                     type="text"
+                    autoComplete="organization"
                     placeholder="e.g. OJ Promotions Ltd"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    className="w-full bg-[#0e1624] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                    className="form-input"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-4 border-t border-blue-900/30 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-2 hover:bg-slate-800"
+                  className="btn btn-secondary text-xs"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
@@ -428,7 +493,7 @@ export const BookingWizard: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2"
+                  className="btn btn-primary text-xs uppercase tracking-wider"
                 >
                   <span>Review Summary</span>
                   <ArrowRight className="w-4 h-4" />
@@ -446,15 +511,15 @@ export const BookingWizard: React.FC = () => {
               </div>
 
               {/* Summary Box */}
-              <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 space-y-4">
+              <div className="glass-panel p-5 space-y-4">
                 
-                <div className="border-b border-slate-800 pb-3">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Selected Services:</span>
+                <div className="border-b border-blue-900/30 pb-3">
+                  <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Selected Services:</span>
                   <div className="mt-2 space-y-2">
                     {selectedServices.map(srv => (
                       <div key={srv.id} className="flex justify-between items-center text-xs">
                         <span className="text-white font-semibold">{srv.name}</span>
-                        <span className="text-amber-400 font-bold">${srv.priceStarting}</span>
+                        <span className="text-blue-400 font-bold">${srv.priceStarting}</span>
                       </div>
                     ))}
                   </div>
@@ -480,30 +545,30 @@ export const BookingWizard: React.FC = () => {
                 </div>
 
                 {/* Estimate total */}
-                <div className="pt-3 border-t border-slate-800 flex justify-between items-center">
+                <div className="pt-3 border-t border-blue-900/30 flex justify-between items-center">
                   <div>
                     <span className="text-xs text-slate-400 block">Estimated Baseline Quote</span>
                     <span className="text-xs text-slate-500 font-normal">*Final price confirmed after site assessment</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-black text-amber-400">${estimatedCost}</span>
+                    <span className="text-2xl font-black text-blue-400">${estimatedCost}</span>
                   </div>
                 </div>
 
               </div>
 
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-4 border-t border-blue-900/30 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-2 hover:bg-slate-800"
+                  className="btn btn-secondary text-xs"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Edit Details</span>
                 </button>
                 <button
                   type="submit"
-                  className="bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-8 py-3.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl shadow-amber-500/25"
+                  className="btn btn-primary text-xs uppercase tracking-wider py-3.5 px-8"
                 >
                   <Zap className="w-4 h-4 fill-current" />
                   <span>Submit Booking Request</span>
@@ -514,13 +579,13 @@ export const BookingWizard: React.FC = () => {
 
           {/* COMPLETED BOOKING CONFIRMATION SCREEN */}
           {completedBooking && (
-            <div className="text-center py-8 space-y-6 animate-scaleUp">
-              <div className="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto border border-amber-500/40">
+            <div className="text-center py-8 space-y-6 animate-fadeIn">
+              <div className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center mx-auto border border-blue-500/40">
                 <Sparkles className="w-8 h-8 animate-pulse" />
               </div>
 
               <div>
-                <span className="text-xs font-extrabold text-amber-400 uppercase tracking-widest">Booking Request Submitted Successfully!</span>
+                <span className="text-xs font-extrabold text-blue-400 uppercase tracking-widest">Booking Request Submitted Successfully!</span>
                 <h3 className="text-3xl font-black text-white mt-1">Thank You, {completedBooking.customerName}</h3>
                 <p className="text-xs text-slate-300 max-w-lg mx-auto mt-2">
                   Our technical directors at OJ PROMOTIONS have received your booking and will reach out to you via <strong className="text-white">{completedBooking.phone}</strong> or <strong className="text-white">{completedBooking.email}</strong> shortly.
@@ -528,10 +593,10 @@ export const BookingWizard: React.FC = () => {
               </div>
 
               {/* Booking Reference Box */}
-              <div className="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-md mx-auto">
+              <div className="glass-panel p-6 max-w-md mx-auto border border-blue-500/40">
                 <span className="text-xs text-slate-400 uppercase tracking-widest block font-bold">Your Booking Reference ID</span>
                 <div className="flex items-center justify-center gap-3 mt-2">
-                  <span className="text-3xl font-black text-amber-400 font-mono tracking-wider">{completedBooking.id}</span>
+                  <span className="text-3xl font-black text-blue-400 font-mono tracking-wider">{completedBooking.id}</span>
                   <button
                     onClick={copyReferenceCode}
                     className="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white"
@@ -546,7 +611,7 @@ export const BookingWizard: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
                 <button
                   onClick={() => setActiveTab('tracker')}
-                  className="w-full sm:w-auto bg-amber-500 text-slate-950 font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                  className="btn btn-primary text-xs uppercase tracking-wider w-full sm:w-auto"
                 >
                   <Search className="w-4 h-4" />
                   <span>Track Booking Status</span>
@@ -558,7 +623,7 @@ export const BookingWizard: React.FC = () => {
                     setCurrentStep(1);
                     setSelectedServices([]);
                   }}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-700 text-slate-300 text-xs font-bold hover:bg-slate-800"
+                  className="btn btn-secondary text-xs w-full sm:w-auto"
                 >
                   <span>Book Another Service</span>
                 </button>

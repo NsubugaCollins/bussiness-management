@@ -26,11 +26,11 @@ const statusConfig: Record<BookingStatus, { color: string; bg: string; border: s
     icon: <Clock className="w-4 h-4" />
   },
   'Confirmed': { 
-    color: 'text-cyan-400', bg: 'bg-cyan-500/10', border: 'border-cyan-500/40',
+    color: 'text-blue-300', bg: 'bg-blue-500/10', border: 'border-blue-500/40',
     icon: <CheckCircle2 className="w-4 h-4" />
   },
   'In Progress': { 
-    color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/40',
+    color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/40',
     icon: <Loader2 className="w-4 h-4 animate-spin" />
   },
   'Completed': { 
@@ -69,25 +69,25 @@ export const BookingTracker: React.FC = () => {
     : -1;
 
   return (
-    <section className="py-16 bg-[#070e17] min-h-[80vh]">
+    <section className="py-16 bg-[#060b14] min-h-screen" style={{ minHeight: '80vh' }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="badge badge-blue mb-3 text-xs uppercase tracking-wider">
             <Search className="w-4 h-4" />
             <span>Booking Status Tracker</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-white">
-            Track Your <span className="gold-gradient-text">OJ PROMOTIONS</span> Booking
+            Track Your <span className="blue-gradient-text">OJ PROMOTIONS</span> Booking
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-lg mx-auto">
-            Enter your booking reference ID (e.g. <strong className="text-amber-400">OJ-9821</strong>) or the email address used during booking.
+            Enter your booking reference ID (e.g. <strong className="text-blue-400">OJ-9821</strong>) or the email address used during booking.
           </p>
         </div>
 
         {/* Search Form */}
-        <form onSubmit={handleSearch} className="glass-panel-glow rounded-2xl p-6 sm:p-8 border border-amber-500/20 mb-8">
+        <form onSubmit={handleSearch} className="glass-panel-glow rounded-2xl p-6 sm:p-8 mb-8">
           <div className="flex gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -96,12 +96,12 @@ export const BookingTracker: React.FC = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Enter Booking ID or Email Address..."
-                className="w-full bg-[#0e1624] border border-slate-700 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                className="form-input pl-10"
               />
             </div>
             <button
               type="submit"
-              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3.5 rounded-xl text-sm uppercase tracking-wider flex items-center gap-2 transition-all hover:scale-105 shrink-0"
+              className="btn btn-primary text-sm uppercase tracking-wider px-6 shrink-0"
             >
               <Search className="w-4 h-4" />
               <span className="hidden sm:block">Track</span>
@@ -109,7 +109,7 @@ export const BookingTracker: React.FC = () => {
           </div>
           <p className="text-[10px] text-slate-500 mt-3 flex items-center gap-1.5">
             <AlertCircle className="w-3 h-3" />
-            <span>Try demo booking IDs: <strong className="text-amber-400 cursor-pointer" onClick={() => setQuery('OJ-9821')}>OJ-9821</strong>, <strong className="text-amber-400 cursor-pointer" onClick={() => setQuery('OJ-8430')}>OJ-8430</strong>, or <strong className="text-amber-400 cursor-pointer" onClick={() => setQuery('OJ-7104')}>OJ-7104</strong></span>
+            <span>Try demo booking IDs: <strong className="text-blue-400 cursor-pointer" onClick={() => setQuery('OJ-9821')}>OJ-9821</strong>, <strong className="text-blue-400 cursor-pointer" onClick={() => setQuery('OJ-8430')}>OJ-8430</strong>, or <strong className="text-blue-400 cursor-pointer" onClick={() => setQuery('OJ-7104')}>OJ-7104</strong></span>
           </p>
         </form>
 
@@ -124,13 +124,13 @@ export const BookingTracker: React.FC = () => {
             <div className="flex justify-center gap-3 pt-2">
               <button
                 onClick={() => setActiveTab('booking')}
-                className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase"
+                className="btn btn-primary text-xs uppercase"
               >
                 Make a New Booking
               </button>
               <button
                 onClick={() => setActiveTab('contact')}
-                className="border border-slate-700 text-slate-300 font-bold px-5 py-2.5 rounded-xl text-xs uppercase"
+                className="btn btn-secondary text-xs uppercase"
               >
                 Contact Support
               </button>
@@ -143,11 +143,11 @@ export const BookingTracker: React.FC = () => {
           <div className="space-y-5 animate-fadeIn">
 
             {/* Status Badge & Overview */}
-            <div className="glass-panel-glow rounded-2xl p-6 sm:p-8 border border-amber-500/20">
+            <div className="glass-panel-glow rounded-2xl p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
                 <div>
                   <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Booking Reference</span>
-                  <h3 className="text-3xl font-black text-amber-400 font-mono">{foundBooking.id}</h3>
+                  <h3 className="text-3xl font-black text-blue-400 font-mono">{foundBooking.id}</h3>
                   <span className="text-xs text-slate-400 mt-1 block">Created: {foundBooking.createdAt}</span>
                 </div>
 
@@ -165,7 +165,7 @@ export const BookingTracker: React.FC = () => {
                   <div className="flex items-center justify-between mb-3 relative">
                     <div className="absolute left-0 right-0 top-4 h-1 bg-slate-800 -z-10"></div>
                     <div
-                      className="absolute left-0 top-4 h-1 bg-amber-500 transition-all duration-700 -z-10"
+                      className="absolute left-0 top-4 h-1 bg-blue-500 transition-all duration-700 -z-10"
                       style={{ width: `${(currentStatusIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
                     ></div>
 
@@ -173,13 +173,13 @@ export const BookingTracker: React.FC = () => {
                       <div key={step} className="flex flex-col items-center gap-2 z-10">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                           idx <= currentStatusIndex
-                            ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30'
-                            : 'bg-slate-900 text-slate-500 border border-slate-700'
+                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
+                            : 'bg-slate-900 text-slate-500 border border-blue-900/40'
                         }`}>
                           {idx < currentStatusIndex ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                         </div>
                         <span className={`text-[10px] text-center font-semibold hidden sm:block ${
-                          idx <= currentStatusIndex ? 'text-amber-400' : 'text-slate-500'
+                          idx <= currentStatusIndex ? 'text-blue-400' : 'text-slate-500'
                         }`}>{step}</span>
                       </div>
                     ))}
@@ -189,25 +189,25 @@ export const BookingTracker: React.FC = () => {
 
               {/* Event Info Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="p-3 bg-slate-900/80 rounded-xl border border-blue-900/30">
                   <span className="text-slate-400 block font-bold uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                    <Zap className="w-3.5 h-3.5 text-amber-400" /> Event / Project
+                    <Zap className="w-3.5 h-3.5 text-blue-400" /> Event / Project
                   </span>
                   <span className="text-white font-semibold">{foundBooking.eventType}</span>
                 </div>
-                <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="p-3 bg-slate-900/80 rounded-xl border border-blue-900/30">
                   <span className="text-slate-400 block font-bold uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400" /> Venue Location
+                    <MapPin className="w-3.5 h-3.5 text-blue-400" /> Venue Location
                   </span>
                   <span className="text-white font-semibold">{foundBooking.venueLocation}</span>
                 </div>
-                <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="p-3 bg-slate-900/80 rounded-xl border border-blue-900/30">
                   <span className="text-slate-400 block font-bold uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-amber-400" /> Event Date
+                    <Calendar className="w-3.5 h-3.5 text-blue-400" /> Event Date
                   </span>
                   <span className="text-white font-semibold">{foundBooking.eventDate} ({foundBooking.durationDays} day(s))</span>
                 </div>
-                <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="p-3 bg-slate-900/80 rounded-xl border border-blue-900/30">
                   <span className="text-slate-400 block font-bold uppercase tracking-wide mb-1.5">Services Booked</span>
                   <div className="space-y-0.5">
                     {foundBooking.services.map(srv => (
@@ -218,43 +218,43 @@ export const BookingTracker: React.FC = () => {
               </div>
 
               {/* Customer Info */}
-              <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap gap-4 text-xs">
+              <div className="mt-4 pt-4 border-t border-blue-900/30 flex flex-wrap gap-4 text-xs">
                 <div className="flex items-center gap-1.5 text-slate-300">
-                  <User className="w-3.5 h-3.5 text-amber-400" />
+                  <User className="w-3.5 h-3.5 text-blue-400" />
                   <span>{foundBooking.customerName}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-slate-300">
-                  <Phone className="w-3.5 h-3.5 text-amber-400" />
+                  <Phone className="w-3.5 h-3.5 text-blue-400" />
                   <span>{foundBooking.phone}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-slate-300">
-                  <Mail className="w-3.5 h-3.5 text-amber-400" />
+                  <Mail className="w-3.5 h-3.5 text-blue-400" />
                   <span>{foundBooking.email}</span>
                 </div>
                 {foundBooking.assignedEngineer && (
-                  <div className="flex items-center gap-1.5 text-cyan-300">
-                    <Building className="w-3.5 h-3.5 text-cyan-400" />
+                  <div className="flex items-center gap-1.5 text-blue-300">
+                    <Building className="w-3.5 h-3.5 text-blue-400" />
                     <span>Assigned: {foundBooking.assignedEngineer}</span>
                   </div>
                 )}
               </div>
 
               {/* Estimated Cost */}
-              <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div className="mt-4 pt-4 border-t border-blue-900/30 flex items-center justify-between">
                 <span className="text-xs text-slate-400 font-semibold">Estimated Package Value</span>
-                <span className="text-2xl font-black text-amber-400">${foundBooking.estimatedCost.toLocaleString()}</span>
+                <span className="text-2xl font-black text-blue-400">${foundBooking.estimatedCost.toLocaleString()}</span>
               </div>
             </div>
 
             {/* Support CTA */}
-            <div className="glass-panel rounded-2xl p-5 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h4 className="text-sm font-bold text-white">Need to modify or have questions about this booking?</h4>
                 <p className="text-xs text-slate-400 mt-0.5">Contact our technical directors at +254 700 000 000 or info@ojpromotions.com</p>
               </div>
               <button
                 onClick={() => setActiveTab('contact')}
-                className="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase flex items-center gap-2"
+                className="shrink-0 btn btn-primary text-xs uppercase"
               >
                 <span>Contact Support</span>
                 <ArrowRight className="w-4 h-4" />

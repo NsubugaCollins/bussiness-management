@@ -1,0 +1,15 @@
+package com.ojpromotions.repository;
+
+import com.ojpromotions.entity.ContactInquiry;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ContactInquiryRepository extends JpaRepository<ContactInquiry, Long> {
+
+    List<ContactInquiry> findByIsReadFalseOrderByCreatedAtDesc();
+
+    List<ContactInquiry> findByEmailIgnoreCase(String email);
+}
